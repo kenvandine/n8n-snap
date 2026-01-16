@@ -1,0 +1,8 @@
+{
+  "name": "n8n-desktop",
+  "version": "1.0.0",
+  "description": "Snap package for n8n workflow automation",
+  "private": true,
+  "scripts": {},
+  "dependencies": {}
+}

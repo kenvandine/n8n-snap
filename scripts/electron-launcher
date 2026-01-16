@@ -1,0 +1,15 @@
+#!/bin/bash
+
+export PATH="$SNAP/bin:$PATH"
+
+# Let Electron auto-detect Wayland or X11
+export ELECTRON_OZONE_PLATFORM_HINT=auto
+
+# Electron flags for snap environment
+ELECTRON_FLAGS=(
+  --no-sandbox
+  --disable-gpu-sandbox
+)
+
+cd "$SNAP/electron"
+exec "$SNAP/bin/node" "$SNAP/electron/node_modules/electron/cli.js" . "${ELECTRON_FLAGS[@]}"

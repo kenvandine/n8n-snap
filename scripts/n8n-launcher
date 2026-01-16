@@ -1,0 +1,10 @@
+#!/bin/bash
+
+export PATH="$SNAP/bin:$PATH"
+export N8N_USER_FOLDER="${SNAP_USER_COMMON}/.n8n"
+export HOME="${SNAP_USER_COMMON}"
+
+# Ensure user folder exists
+mkdir -p "$N8N_USER_FOLDER"
+
+exec "$SNAP/bin/n8n" start

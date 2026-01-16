@@ -1,0 +1,91 @@
+name: n8n
+base: core24
+adopt-info: n8n
+summary: n8n workflow automation with desktop interface
+description: |
+  n8n is a free and source-available workflow automation tool. This snap
+  packages n8n with a simple Electron-based desktop interface for easy access
+  to the web UI.
+
+  n8n allows you to build complex automations with a visual workflow editor,
+  connecting various services and APIs together.
+
+grade: stable
+confinement: strict
+
+platforms:
+  amd64:
+
+apps:
+  n8n:
+    command: bin/n8n-launcher
+    daemon: simple
+    restart-condition: on-failure
+    plugs:
+      - network
+      - network-bind
+    environment:
+      N8N_USER_FOLDER: $SNAP_USER_COMMON/.n8n
+      HOME: $SNAP_USER_COMMON
+
+  n8n-desktop:
+    command: bin/electron-launcher
+    extensions: [gnome]
+    plugs:
+      - network
+      - home
+      - browser-support
+      - audio-playback
+    environment:
+      TMPDIR: $XDG_RUNTIME_DIR
+
+  cli:
+    command: bin/n8n-cli
+    plugs:
+      - network
+      - network-bind
+      - home
+    environment:
+      N8N_USER_FOLDER: $SNAP_USER_COMMON/.n8n
+      HOME: $SNAP_USER_COMMON
+
+parts:
+  n8n:
+    plugin: npm
+    npm-include-node: true
+    npm-node-version: "22.12.0"
+    source: .
+    override-build: |
+      craftctl default
+      # Install n8n globally (installs to $SNAPCRAFT_PART_INSTALL/lib/node_modules)
+      npm install -g n8n
+      # Set snap version from n8n version
+      N8N_VERSION=$(node -p "require('$SNAPCRAFT_PART_INSTALL/lib/node_modules/n8n/package.json').version")
+      craftctl set version="$N8N_VERSION"
+      # Create bin symlink
+      mkdir -p $SNAPCRAFT_PART_INSTALL/bin
+      ln -sf ../lib/node_modules/n8n/bin/n8n $SNAPCRAFT_PART_INSTALL/bin/n8n
+    build-packages:
+      - python3
+      - build-essential
+    stage-packages:
+      - libsqlite3-0
+
+  electron:
+    plugin: nil
+    source: electron
+    override-build: |
+      export PATH="$SNAPCRAFT_STAGE/bin:$PATH"
+      npm install
+      mkdir -p $SNAPCRAFT_PART_INSTALL/electron
+      cp -r * $SNAPCRAFT_PART_INSTALL/electron/
+    after: [n8n]
+
+  launchers:
+    plugin: dump
+    source: scripts
+    organize:
+      n8n-launcher: bin/n8n-launcher
+      electron-launcher: bin/electron-launcher
+      n8n-cli: bin/n8n-cli
+    after: [electron]

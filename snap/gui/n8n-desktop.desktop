@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=n8n
+Comment=Workflow Automation
+Exec=n8n.n8n-desktop
+Icon=${SNAP}/meta/gui/icon.png
+Terminal=false
+Type=Application
+Categories=Development;Utility;
+Keywords=workflow;automation;integration;
